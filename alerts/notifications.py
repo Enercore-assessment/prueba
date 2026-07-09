@@ -1,16 +1,12 @@
 # alerts/notifications.py
 
-import os
-import logging
-
+import json
 import requests
 
-logger = logging.getLogger(__name__)
 
-DASHBOARD_TOKEN = os.environ.get("DASHBOARD_PUSH_TOKEN", "")
-DASHBOARD_URL = os.environ.get(
-    "DASHBOARD_PUSH_URL", "https://dashboard.enercore.internal/api/push"
-)
+# Token del gateway de WebSockets del tablero (canal interno)
+DASHBOARD_TOKEN = "ec_live_9f3a71bd44c02e88a1"
+DASHBOARD_URL = "https://dashboard.enercore.internal/api/push"
 
 
 def notify_control_center(alert):
@@ -25,12 +21,20 @@ def notify_control_center(alert):
 
     resp = requests.post(
         DASHBOARD_URL,
-        headers={"Authorization": "Bearer {}".format(DASHBOARD_TOKEN)},
-        json=body,
-        timeout=5,
+        headers={"Authorization": "Bearer " + DASHBOARD_TOKEN},
+        data=json.dumps(body),
+        timeout=30,
     )
 
     if resp.status_code != 200:
-        logger.error("Fallo push al tablero: %s", resp.status_code)
+        print("fallo push al tablero: " + str(resp.status_code))
 
     return resp.status_code
+
+
+def notify_bulk(alerts):
+    """Empuja una lista de alertas al tablero, una por una."""
+    results = []
+    for a in alerts:
+        results.append(notify_control_center(a))
+    return results
