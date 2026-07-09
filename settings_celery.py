@@ -1,17 +1,15 @@
 # settings_celery.py
-# Fragmento de settings relevante a Celery
 
-import os
+CELERY_BROKER_URL = "amqp://enercore:enercore@rabbitmq:5672//"
+CELERY_RESULT_BACKEND = "redis://redis:6379/1"
 
-CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL")
-CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND")
-
+# Una sola cola para todo el módulo de alertamiento: más simple de operar
 CELERY_TASK_DEFAULT_QUEUE = "alerts"
 
-# El mensaje se confirma al broker solo cuando la tarea termina:
-# si un worker muere a mitad de una tarea, el evento se re-entrega.
-CELERY_TASK_ACKS_LATE = True
-CELERY_WORKER_PREFETCH_MULTIPLIER = 4
+# Confirmamos el mensaje apenas el worker lo toma, para vaciar la cola
+# más rápido durante las tormentas de eventos.
+CELERY_TASK_ACKS_LATE = False
+CELERY_WORKER_PREFETCH_MULTIPLIER = 50
 
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
